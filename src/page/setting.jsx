@@ -1,0 +1,3 @@
+export default function SettingsPage({ onToast }) {
+  return <section className="card settings-card"><span className="eyebrow">PREFERENCES</span><h2>Workspace settings</h2><p>Manage the basics for your business.</p><label>Business name<input defaultValue="Studio Acme" onBlur={(event) => onToast(`Business name saved: ${event.target.value}`)}/></label><label>Default currency<select defaultValue="USD" onChange={() => onToast('Currency preference saved')}><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></label><button className="button button-primary" onClick={() => onToast('Settings saved')}>Save changes</button></section>
+}
