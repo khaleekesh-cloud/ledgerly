@@ -1,7 +1,7 @@
 import { currency } from '../data/transaction.js'
 import { Pill } from '../component/transactiontable.jsx'
 
-export default function InvoicesPage({ invoices, customers, query, onNew, onToggleStatus, onViewAll }) {
+export default function InvoicesPage({ invoices, query, onNew, onToggleStatus, onViewAll }) {
   const visibleInvoices = invoices.filter((invoice) => `${invoice.client} ${invoice.id} ${invoice.status}`.toLowerCase().includes(query.toLowerCase()))
   const outstanding = invoices.filter((invoice) => invoice.status !== 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0)
   const paid = invoices.filter((invoice) => invoice.status === 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0)

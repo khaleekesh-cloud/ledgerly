@@ -2,7 +2,7 @@ import { currency } from '../data/transaction.js'
 
 export function CashflowChart() {
   const bars = [45, 56, 42, 68, 52, 63, 47, 74, 58, 68, 49, 83, 62, 70, 56, 78, 64, 88, 57, 73, 62, 82, 69, 95]
-  return <div className="bar-chart"><div className="chart-ylabels"><span>$5k</span><span>$3k</span><span>$1k</span><span>$0</span></div><div className="chart-plot"><div className="chart-gridlines"><i/><i/><i/><i/></div><div className="bar-groups">{bars.map((height, index) => <div className="bar-group" key={index}><span className="bar-income" style={{ height: `${height}%` }}/><span className="bar-expense" style={{ height: `${Math.max(16, height * (index % 3 === 0 ? 0.4 : 0.55))}%` }}/></div>)}</div></div></div>
+  return <div className="bar-chart"><div className="chart-ylabels"><span>$5k</span><span>$3k</span><span>$1k</span><span>$0</span></div><div className="chart-plot"><div className="chart-gridlines"><i/><i/><i/><i/></div><div className="bar-groups">{bars.map((height, index) => <div className="bar-group" key={index} style={{ '--bar-index': index }}><span className="bar-income" style={{ height: `${height}%` }}/><span className="bar-expense" style={{ height: `${Math.max(16, height * (index % 3 === 0 ? 0.4 : 0.55))}%` }}/></div>)}</div></div></div>
 }
 
 export function MonthLabels() {

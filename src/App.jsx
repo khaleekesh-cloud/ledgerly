@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import './App.css'
-import { initialCustomers, initialInvoices, initialSuppliers, initialTransactions, currency, prettyDate } from './data/transaction.js'
+import { initialCustomers, initialInvoices, initialSuppliers, initialTransactions } from './data/transaction.js'
 import Sidebar from './component/sidebar.jsx'
 import Header from './component/header.jsx'
 import Footer from './component/footer.jsx'
@@ -14,6 +14,8 @@ import SuppliersPage from './page/Suppliers.jsx'
 import InvoicesPage from './page/invoices.jsx'
 import ReportsPage from './page/report.jsx'
 import SettingsPage from './page/setting.jsx'
+import FrontPage from './page/frontpage.jsx'
+import LoginPage from './page/loginpage.jsx'
 
 const descriptions = {
   Overview: 'Here’s what’s happening with your business today.',
@@ -28,6 +30,7 @@ const descriptions = {
 }
 
 export default function App() {
+  const [publicScreen, setPublicScreen] = useState('home')
   const [page, setPage] = useState('Overview')
   const [transactions, setTransactions] = useState(() => {
     try { return JSON.parse(localStorage.getItem('ledgerly-transactions')) || initialTransactions }
@@ -99,15 +102,18 @@ export default function App() {
   }
 
   const pageTitle = page === 'Overview' ? 'Good morning, Alex' : page
+  if (publicScreen === 'home') return <FrontPage onGetStarted={() => setPublicScreen('login')} onLogin={() => setPublicScreen('login')} onToast={toast}/>
+  if (publicScreen === 'login') return <LoginPage onBack={() => setPublicScreen('home')} onSubmit={(event) => { event.preventDefault(); setPublicScreen('app'); toast('Welcome to your Ledgerly preview') }}/>
+
   return <div className="app-shell">
     <Sidebar page={page} setPage={navigate} onToast={toast}/>
     <main className="main-area">
       <Header page={page} query={query} setQuery={setQuery} title={pageTitle} subtitle={descriptions[page]} onExport={exportReport} onNewTransaction={openTransaction} onToast={toast}/>
       <div className="page-content">
         {page === 'Overview' && <Dashboard income={income} expenses={expenses} outstanding={outstanding} transactions={transactions} period={period} setPeriod={setPeriod} setPage={navigate} onRow={(transaction) => setModal({ transaction })}/>}
-        {page === 'Transactions' && <TransactionsPage items={filteredTransactions} filter={filter} setFilter={setFilter} period={period} onFilterClick={() => toast(`Showing transactions for ${period}`)} onRow={(transaction) => setModal({ transaction })}/>}
+        {page === 'Transactions' && <TransactionsPage items={filteredTransactions} filter={filter} setFilter={setFilter} onFilterClick={() => toast(`Showing transactions for ${period}`)} onRow={(transaction) => setModal({ transaction })}/>}
         {page === 'Income' && <IncomePage items={filteredTransactions} filter={filter} setFilter={setFilter} period={period} onFilterClick={() => toast(`Showing income for ${period}`)} onRow={(transaction) => setModal({ transaction })}/>}
-        {page === 'Expenses' && <ExpensesPage items={filteredTransactions} filter={filter} setFilter={setFilter} period={period} onFilterClick={() => toast(`Showing expenses for ${period}`)} onRow={(transaction) => setModal({ transaction })}/>}
+        {page === 'Expenses' && <ExpensesPage items={filteredTransactions} filter={filter} setFilter={setFilter} onFilterClick={() => toast(`Showing expenses for ${period}`)} onRow={(transaction) => setModal({ transaction })}/>}
         {page === 'Customers' && <CustomersPage customers={customers} query={query} onAdd={() => setModal('customer')}/>}
         {page === 'Suppliers' && <SuppliersPage suppliers={suppliers} query={query} onAdd={() => setModal('supplier')}/>}
         {page === 'Invoices' && <InvoicesPage invoices={invoices} customers={customers} query={query} onNew={() => setModal('invoice')} onToggleStatus={(id) => setInvoices((current) => current.map((invoice) => invoice.id === id ? { ...invoice, status: invoice.status === 'Paid' ? 'Awaiting payment' : 'Paid' } : invoice))} onViewAll={() => toast('All invoices are shown')}/>}
