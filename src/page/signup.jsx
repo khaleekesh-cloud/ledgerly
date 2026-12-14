@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { authErrorMessage } from '../firebase.js'
 import './signup.css'
 
-export default function SignupPage({ onBack, onLogin }) {
+export default function SignupPage({ onBack, onLogin, onCreateAccount }) {
   const [error, setError] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+  const [busy, setBusy] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     if (data.get('password') !== data.get('confirmPassword')) {
@@ -13,7 +14,14 @@ export default function SignupPage({ onBack, onLogin }) {
       return
     }
     setError('')
-    setSubmitted(true)
+    setBusy(true)
+    try {
+      await onCreateAccount({ name: String(data.get('name')), email: String(data.get('email')), password: String(data.get('password')) })
+    } catch (authError) {
+      setError(authErrorMessage(authError))
+    } finally {
+      setBusy(false)
+    }
   }
 
   return <main className="signup-page">
@@ -37,13 +45,7 @@ export default function SignupPage({ onBack, onLogin }) {
       </aside>
 
       <section className="signup-form-panel">
-        {submitted ? <div className="signup-success">
-          <div className="signup-success-icon">✓</div>
-          <span className="eyebrow">SIGN-UP PREVIEW</span>
-          <h2>Your preview is ready.</h2>
-          <p>Account creation isn’t connected yet, and your details weren’t saved. You can still explore the Ledgerly demo.</p>
-          <button className="button button-primary signup-submit" onClick={onLogin}>Continue to log in <span>→</span></button>
-        </div> : <>
+        <>
           <span className="eyebrow">GET STARTED</span>
           <h2>Create your account</h2>
           <p className="signup-intro">Start with a clearer view of your business finances.</p>
@@ -55,11 +57,11 @@ export default function SignupPage({ onBack, onLogin }) {
               <label>Confirm password<input name="confirmPassword" type="password" autoComplete="new-password" minLength={8} placeholder="Type it again" required/></label>
             </div>
             {error && <p className="signup-error" role="alert">{error}</p>}
-            <button className="button button-primary signup-submit" type="submit">Create account <span>→</span></button>
+            <button className="button button-primary signup-submit" type="submit" disabled={busy}>{busy ? 'Creating account…' : <>Create account <span>→</span></>}</button>
           </form>
-          <p className="signup-preview-note"><b>Preview mode</b><br/>This form checks your entries only. It doesn’t create an account or send or save your details.</p>
+          <p className="signup-preview-note"><b>Account security</b><br/>Your sign-in details are securely managed by Firebase Authentication.</p>
           <p className="signup-login-prompt">Already have an account? <button onClick={onLogin}>Log in</button></p>
-        </>}
+        </>
       </section>
     </div>
 

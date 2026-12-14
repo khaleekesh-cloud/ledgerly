@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { initialCustomers, initialInvoices, initialSuppliers, initialTransactions } from './data/transaction.js'
 import Sidebar from './component/sidebar.jsx'
@@ -17,6 +17,7 @@ import SettingsPage from './page/setting.jsx'
 import FrontPage from './page/frontpage.jsx'
 import LoginPage from './page/loginpage.jsx'
 import SignupPage from './page/signup.jsx'
+import { firebaseConfigured, restoreFirebaseSession, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from './firebase.js'
 
 const descriptions = {
   Overview: 'Here’s what’s happening with your business today.',
@@ -32,6 +33,7 @@ const descriptions = {
 
 export default function App() {
   const [publicScreen, setPublicScreen] = useState('home')
+  const [currentUser, setCurrentUser] = useState(null)
   const [page, setPage] = useState('Overview')
   const [transactions, setTransactions] = useState(() => {
     try { return JSON.parse(localStorage.getItem('ledgerly-transactions')) || initialTransactions }
@@ -46,6 +48,18 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('All')
   const [form, setForm] = useState({ name: '', party: '', amount: '', type: 'Income', category: 'Services', date: '2026-12-09' })
+
+  useEffect(() => {
+    if (!firebaseConfigured) return undefined
+    let active = true
+    restoreFirebaseSession().then((session) => {
+      if (active && session) {
+        setCurrentUser(session)
+        setPublicScreen((current) => current === 'home' || current === 'login' || current === 'signup' ? 'app' : current)
+      }
+    })
+    return () => { active = false }
+  }, [])
 
   const income = transactions.filter((transaction) => transaction.type === 'Income').reduce((sum, transaction) => sum + Number(transaction.amount), 0)
   const expenses = transactions.filter((transaction) => transaction.type === 'Expense').reduce((sum, transaction) => sum + Number(transaction.amount), 0)
@@ -102,13 +116,39 @@ export default function App() {
     toast(`${type === 'customer' ? 'Customer' : 'Supplier'} added`)
   }
 
-  const pageTitle = page === 'Overview' ? 'Good morning, Alex' : page
+  const login = async (event) => {
+    const data = new FormData(event.currentTarget)
+    const session = await signInWithEmailAndPassword(String(data.get('email')).trim(), String(data.get('password')), Boolean(data.get('remember')))
+    setCurrentUser(session)
+    setPublicScreen('app')
+    toast(`Welcome, ${session.displayName || session.email}`)
+  }
+  const signUp = async ({ name, email, password }) => {
+    const session = await createUserWithEmailAndPassword({ name: name.trim(), email: email.trim(), password })
+    setCurrentUser(session)
+    setPublicScreen('app')
+    toast(`Welcome to Ledgerly, ${session.displayName || name}`)
+  }
+  const resetPassword = async (email) => {
+    if (!email) throw Object.assign(new Error('Enter your email address first.'), { code: 'auth/invalid-email' })
+    await sendPasswordResetEmail(email.trim())
+  }
+  const logout = () => {
+    signOut()
+    setCurrentUser(null)
+    setPublicScreen('home')
+    navigate('Overview')
+    toast('You’re signed out')
+  }
+
+  const userName = currentUser?.displayName?.trim() || currentUser?.email?.split('@')[0] || 'there'
+  const pageTitle = page === 'Overview' ? `Good morning, ${userName.split(/\s+/)[0]}` : page
   if (publicScreen === 'home') return <FrontPage onGetStarted={() => setPublicScreen('signup')} onLogin={() => setPublicScreen('login')} onToast={toast}/>
-  if (publicScreen === 'login') return <LoginPage onBack={() => setPublicScreen('home')} onSubmit={(event) => { event.preventDefault(); setPublicScreen('app'); toast('Welcome to your Ledgerly preview') }} onSignUp={() => setPublicScreen('signup')}/>
-  if (publicScreen === 'signup') return <SignupPage onBack={() => setPublicScreen('home')} onLogin={() => setPublicScreen('login')}/>
+  if (publicScreen === 'login') return <LoginPage onBack={() => setPublicScreen('home')} onSubmit={login} onResetPassword={resetPassword} onSignUp={() => setPublicScreen('signup')}/>
+  if (publicScreen === 'signup') return <SignupPage onBack={() => setPublicScreen('home')} onLogin={() => setPublicScreen('login')} onCreateAccount={signUp}/>
 
   return <div className="app-shell">
-    <Sidebar page={page} setPage={navigate} onToast={toast}/>
+    <Sidebar page={page} setPage={navigate} onToast={toast} user={currentUser} onLogout={logout}/>
     <main className="main-area">
       <Header page={page} query={query} setQuery={setQuery} title={pageTitle} subtitle={descriptions[page]} onExport={exportReport} onNewTransaction={openTransaction} onToast={toast}/>
       <div className="page-content">
