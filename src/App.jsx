@@ -16,6 +16,7 @@ import ReportsPage from './page/report.jsx'
 import SettingsPage from './page/setting.jsx'
 import FrontPage from './page/frontpage.jsx'
 import LoginPage from './page/loginpage.jsx'
+import SignupPage from './page/signup.jsx'
 
 const descriptions = {
   Overview: 'Here’s what’s happening with your business today.',
@@ -102,8 +103,9 @@ export default function App() {
   }
 
   const pageTitle = page === 'Overview' ? 'Good morning, Alex' : page
-  if (publicScreen === 'home') return <FrontPage onGetStarted={() => setPublicScreen('login')} onLogin={() => setPublicScreen('login')} onToast={toast}/>
-  if (publicScreen === 'login') return <LoginPage onBack={() => setPublicScreen('home')} onSubmit={(event) => { event.preventDefault(); setPublicScreen('app'); toast('Welcome to your Ledgerly preview') }}/>
+  if (publicScreen === 'home') return <FrontPage onGetStarted={() => setPublicScreen('signup')} onLogin={() => setPublicScreen('login')} onToast={toast}/>
+  if (publicScreen === 'login') return <LoginPage onBack={() => setPublicScreen('home')} onSubmit={(event) => { event.preventDefault(); setPublicScreen('app'); toast('Welcome to your Ledgerly preview') }} onSignUp={() => setPublicScreen('signup')}/>
+  if (publicScreen === 'signup') return <SignupPage onBack={() => setPublicScreen('home')} onLogin={() => setPublicScreen('login')}/>
 
   return <div className="app-shell">
     <Sidebar page={page} setPage={navigate} onToast={toast}/>
