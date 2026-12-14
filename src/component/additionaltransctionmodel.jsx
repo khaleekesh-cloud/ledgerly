@@ -1,5 +1,5 @@
 import Modal from './modal.jsx'
-import { initialCustomers } from '../data/transaction.js'
+import { currency, initialCustomers } from '../data/transaction.js'
 
 export default function AdditionalTransactionModal({ modal, onClose, form, setForm, onSubmitTransaction, customers = initialCustomers, onCreateInvoice, onCreateContact }) {
   if (!modal) return null
@@ -11,7 +11,7 @@ export default function AdditionalTransactionModal({ modal, onClose, form, setFo
 }
 
 function TransactionDetails({ transaction, onClose }) {
-  const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(transaction.amount)
+  const amount = currency(transaction.amount)
   const date = new Date(`${transaction.date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   return <div className="detail-panel"><span className={`pill ${transaction.status.toLowerCase()}`}>{transaction.status}</span><strong className={transaction.type === 'Income' ? 'positive' : 'negative'}>{transaction.type === 'Income' ? '+' : '−'}{amount}</strong><dl><div><dt>Reference</dt><dd>{transaction.id}</dd></div><div><dt>{transaction.type === 'Income' ? 'Customer' : 'Supplier'}</dt><dd>{transaction.party}</dd></div><div><dt>Category</dt><dd>{transaction.category}</dd></div><div><dt>Date</dt><dd>{date}</dd></div></dl><button className="button button-quiet" onClick={onClose}>Done</button></div>
 }

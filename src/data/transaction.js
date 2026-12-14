@@ -33,5 +33,5 @@ export const navGroups = [
   { label: 'MANAGE', items: [['Customers', '♙'], ['Suppliers', '♧'], ['Invoices', '▤'], ['Reports', '▥']] },
 ]
 
-export const currency = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount)
+export const currency = (amount) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(amount) || 0)
 export const prettyDate = (date) => new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
