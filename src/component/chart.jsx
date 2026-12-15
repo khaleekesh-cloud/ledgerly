@@ -19,8 +19,10 @@ export function CashflowChart({ transactions = [] }) {
     if (transaction.type === 'Income') month.income += Number(transaction.amount) || 0
     if (transaction.type === 'Expense') month.expenses += Number(transaction.amount) || 0
   })
+  const hasData = months.some(({ income, expenses }) => income > 0 || expenses > 0)
   const maxValue = Math.max(...months.flatMap(({ income, expenses }) => [income, expenses]), 1)
   const axisValue = (fraction) => {
+    if (!hasData) return '₦0'
     const value = maxValue * fraction
     if (value >= 1_000_000) return `₦${(value / 1_000_000).toFixed(1)}m`
     if (value >= 1_000) return `₦${Math.round(value / 1_000)}k`
@@ -35,7 +37,7 @@ export function MonthLabels({ transactions = [] }) {
 }
 
 export function MetricCard({ title, value, change, note, icon, color }) {
-  return <article className="metric-card"><div className="metric-top"><span>{title}</span><i className={`metric-icon ${color}`}>{icon}</i></div><div className="metric-value">{value}</div><div className="metric-foot"><span className="trend">↗ {change}</span><span>{note}</span></div><div className="sparkline"><svg viewBox="0 0 100 25" preserveAspectRatio="none"><path d="M0 19 C12 18 13 13 25 15 S38 7 49 12 S62 9 70 11 S86 2 100 4" /></svg></div></article>
+  return <article className="metric-card"><div className="metric-top"><span>{title}</span><i className={`metric-icon ${color}`}>{icon}</i></div><div className="metric-value">{value}</div>{(change || note) && <div className="metric-foot">{change && <span className="trend">{change}</span>}{note && <span>{note}</span>}</div>}</article>
 }
 
 export function SpendingBreakdown({ transactions = [] }) {
