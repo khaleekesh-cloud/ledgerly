@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
-import { initialCustomers, initialInvoices, initialSuppliers, initialTransactions } from './data/transaction.js'
 import Sidebar from './component/sidebar.jsx'
 import Header from './component/header.jsx'
 import Footer from './component/footer.jsx'
@@ -31,23 +30,29 @@ const descriptions = {
   Settings: 'Make Ledgerly work the way you do.',
 }
 
+const emptyAccountData = { transactions: [], invoices: [], customers: [], suppliers: [] }
+const accountStorageKey = (userId) => `ledgerly-account-${userId}`
+const todayInputDate = () => {
+  const today = new Date()
+  today.setMinutes(today.getMinutes() - today.getTimezoneOffset())
+  return today.toISOString().slice(0, 10)
+}
+
 export default function App() {
   const [publicScreen, setPublicScreen] = useState('home')
   const [currentUser, setCurrentUser] = useState(null)
   const [page, setPage] = useState('Overview')
-  const [transactions, setTransactions] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('ledgerly-transactions')) || initialTransactions }
-    catch { return initialTransactions }
-  })
-  const [invoices, setInvoices] = useState(initialInvoices)
-  const [customers, setCustomers] = useState(initialCustomers)
-  const [suppliers, setSuppliers] = useState(initialSuppliers)
+  const [transactions, setTransactions] = useState([])
+  const [invoices, setInvoices] = useState([])
+  const [customers, setCustomers] = useState([])
+  const [suppliers, setSuppliers] = useState([])
+  const [loadedAccountId, setLoadedAccountId] = useState(null)
   const [query, setQuery] = useState('')
   const [period, setPeriod] = useState('This month')
   const [modal, setModal] = useState(null)
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('All')
-  const [form, setForm] = useState({ name: '', party: '', amount: '', type: 'Income', category: 'Services', date: '2026-12-09' })
+  const [form, setForm] = useState(() => ({ name: '', party: '', amount: '', type: 'Income', category: 'Services', date: todayInputDate() }))
 
   useEffect(() => {
     if (!firebaseConfigured) return undefined
@@ -61,6 +66,45 @@ export default function App() {
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    const userId = currentUser?.localId
+    if (!userId) {
+      setTransactions([])
+      setInvoices([])
+      setCustomers([])
+      setSuppliers([])
+      setLoadedAccountId(null)
+      return
+    }
+
+    let accountData = emptyAccountData
+    try {
+      const saved = JSON.parse(localStorage.getItem(accountStorageKey(userId)) || 'null')
+      if (saved && typeof saved === 'object') {
+        accountData = {
+          transactions: Array.isArray(saved.transactions) ? saved.transactions : [],
+          invoices: Array.isArray(saved.invoices) ? saved.invoices : [],
+          customers: Array.isArray(saved.customers) ? saved.customers : [],
+          suppliers: Array.isArray(saved.suppliers) ? saved.suppliers : [],
+        }
+      }
+    } catch { accountData = emptyAccountData }
+
+    setTransactions(accountData.transactions)
+    setInvoices(accountData.invoices)
+    setCustomers(accountData.customers)
+    setSuppliers(accountData.suppliers)
+    setLoadedAccountId(userId)
+  }, [currentUser?.localId])
+
+  useEffect(() => {
+    const userId = currentUser?.localId
+    if (!userId || loadedAccountId !== userId) return
+    try {
+      localStorage.setItem(accountStorageKey(userId), JSON.stringify({ transactions, invoices, customers, suppliers }))
+    } catch { /* Keep the workspace usable if browser storage is unavailable. */ }
+  }, [currentUser?.localId, loadedAccountId, transactions, invoices, customers, suppliers])
+
   const income = transactions.filter((transaction) => transaction.type === 'Income').reduce((sum, transaction) => sum + Number(transaction.amount), 0)
   const expenses = transactions.filter((transaction) => transaction.type === 'Expense').reduce((sum, transaction) => sum + Number(transaction.amount), 0)
   const outstanding = invoices.filter((invoice) => invoice.status !== 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0)
@@ -73,7 +117,6 @@ export default function App() {
   const navigate = (nextPage) => { setPage(nextPage); setQuery(''); setFilter('All') }
   const saveTransactions = (nextTransactions) => {
     setTransactions(nextTransactions)
-    localStorage.setItem('ledgerly-transactions', JSON.stringify(nextTransactions))
   }
   const openTransaction = () => {
     setForm((current) => ({ ...current, type: page === 'Expenses' ? 'Expense' : 'Income' }))
@@ -81,10 +124,10 @@ export default function App() {
   }
   const addTransaction = (event) => {
     event.preventDefault()
-    const transaction = { id: `TX-${2050 + transactions.length}`, name: form.name, party: form.party, category: form.category, date: form.date, type: form.type, status: 'Completed', amount: Number(form.amount) }
+    const transaction = { id: `TX-${String(transactions.length + 1).padStart(4, '0')}`, name: form.name, party: form.party, category: form.category, date: form.date, type: form.type, status: 'Completed', amount: Number(form.amount) }
     saveTransactions([transaction, ...transactions])
     setModal(null)
-    setForm({ name: '', party: '', amount: '', type: page === 'Expenses' ? 'Expense' : 'Income', category: 'Services', date: '2026-12-09' })
+    setForm({ name: '', party: '', amount: '', type: page === 'Expenses' ? 'Expense' : 'Income', category: 'Services', date: todayInputDate() })
     toast('Transaction added successfully')
   }
   const exportReport = () => {
@@ -101,7 +144,7 @@ export default function App() {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     const date = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
-    setInvoices([{ id: `INV-${1049 + invoices.length}`, client: data.get('client'), description: data.get('description'), date, due: data.get('due'), amount: Number(data.get('amount')), status: 'Awaiting payment' }, ...invoices])
+    setInvoices([{ id: `INV-${String(invoices.length + 1).padStart(4, '0')}`, client: data.get('client'), description: data.get('description'), date, due: data.get('due'), amount: Number(data.get('amount')), status: 'Awaiting payment' }, ...invoices])
     setModal(null)
     toast('Invoice created')
   }
@@ -148,7 +191,7 @@ export default function App() {
   if (publicScreen === 'signup') return <SignupPage onBack={() => setPublicScreen('home')} onLogin={() => setPublicScreen('login')} onCreateAccount={signUp}/>
 
   return <div className="app-shell">
-    <Sidebar page={page} setPage={navigate} onToast={toast} user={currentUser} onLogout={logout}/>
+    <Sidebar page={page} setPage={navigate} onToast={toast} user={currentUser} invoiceCount={invoices.length} onLogout={logout}/>
     <main className="main-area">
       <Header page={page} query={query} setQuery={setQuery} title={pageTitle} subtitle={descriptions[page]} onExport={exportReport} onNewTransaction={openTransaction} onToast={toast}/>
       <div className="page-content">
