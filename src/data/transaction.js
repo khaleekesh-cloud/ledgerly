@@ -1,6 +1,6 @@
 export const navGroups = [
   { label: 'WORKSPACE', items: [['Overview', '◫'], ['Transactions', '⇄'], ['Income', '↗'], ['Expenses', '↙']] },
-  { label: 'MANAGE', items: [['Customers', '♙'], ['Suppliers', '♧'], ['Invoices', '▤'], ['Reports', '▥']] },
+  { label: 'MANAGE', items: [['Customers', '♙'], ['Suppliers', '♧'], ['Invoices', '▤'], ['Budget', '◉'], ['Reports', '▥']] },
 ]
 
 export const currency = (amount) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(amount) || 0)

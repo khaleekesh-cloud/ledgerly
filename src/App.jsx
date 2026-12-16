@@ -12,6 +12,7 @@ import CustomersPage from './page/costomers.jsx'
 import SuppliersPage from './page/Suppliers.jsx'
 import InvoicesPage from './page/invoices.jsx'
 import ReportsPage from './page/report.jsx'
+import BudgetPage from './page/budget.jsx'
 import SettingsPage from './page/setting.jsx'
 import FrontPage from './page/frontpage.jsx'
 import LoginPage from './page/loginpage.jsx'
@@ -26,11 +27,12 @@ const descriptions = {
   Customers: 'Manage relationships and keep your clients close.',
   Suppliers: 'Keep your vendors and business expenses organized.',
   Invoices: 'Create, send, and track your client invoices.',
+  Budget: 'Set monthly spending limits and see what is left.',
   Reports: 'Understand your numbers and plan what’s next.',
   Settings: 'Make Ledgerly work the way you do.',
 }
 
-const emptyAccountData = { transactions: [], invoices: [], customers: [], suppliers: [] }
+const emptyAccountData = { transactions: [], invoices: [], customers: [], suppliers: [], budgets: [] }
 const accountStorageKey = (userId) => `ledgerly-account-${userId}`
 const todayInputDate = () => {
   const today = new Date()
@@ -46,6 +48,7 @@ export default function App() {
   const [invoices, setInvoices] = useState([])
   const [customers, setCustomers] = useState([])
   const [suppliers, setSuppliers] = useState([])
+  const [budgets, setBudgets] = useState([])
   const [loadedAccountId, setLoadedAccountId] = useState(null)
   const [query, setQuery] = useState('')
   const [period, setPeriod] = useState('This month')
@@ -73,6 +76,7 @@ export default function App() {
       setInvoices([])
       setCustomers([])
       setSuppliers([])
+      setBudgets([])
       setLoadedAccountId(null)
       return
     }
@@ -86,6 +90,7 @@ export default function App() {
           invoices: Array.isArray(saved.invoices) ? saved.invoices : [],
           customers: Array.isArray(saved.customers) ? saved.customers : [],
           suppliers: Array.isArray(saved.suppliers) ? saved.suppliers : [],
+          budgets: Array.isArray(saved.budgets) ? saved.budgets : [],
         }
       }
     } catch { accountData = emptyAccountData }
@@ -94,6 +99,7 @@ export default function App() {
     setInvoices(accountData.invoices)
     setCustomers(accountData.customers)
     setSuppliers(accountData.suppliers)
+    setBudgets(accountData.budgets)
     setLoadedAccountId(userId)
   }, [currentUser?.localId])
 
@@ -101,9 +107,9 @@ export default function App() {
     const userId = currentUser?.localId
     if (!userId || loadedAccountId !== userId) return
     try {
-      localStorage.setItem(accountStorageKey(userId), JSON.stringify({ transactions, invoices, customers, suppliers }))
+      localStorage.setItem(accountStorageKey(userId), JSON.stringify({ transactions, invoices, customers, suppliers, budgets }))
     } catch { /* Keep the workspace usable if browser storage is unavailable. */ }
-  }, [currentUser?.localId, loadedAccountId, transactions, invoices, customers, suppliers])
+  }, [currentUser?.localId, loadedAccountId, transactions, invoices, customers, suppliers, budgets])
 
   const income = transactions.filter((transaction) => transaction.type === 'Income').reduce((sum, transaction) => sum + Number(transaction.amount), 0)
   const expenses = transactions.filter((transaction) => transaction.type === 'Expense').reduce((sum, transaction) => sum + Number(transaction.amount), 0)
@@ -158,6 +164,11 @@ export default function App() {
     setModal(null)
     toast(`${type === 'customer' ? 'Customer' : 'Supplier'} added`)
   }
+  const addBudget = (budget) => {
+    setBudgets((current) => [{ ...budget, id: `BUD-${Date.now()}` }, ...current])
+    toast(`${budget.category} budget added`)
+  }
+  const removeBudget = (id) => setBudgets((current) => current.filter((budget) => budget.id !== id))
 
   const login = async (event) => {
     const data = new FormData(event.currentTarget)
@@ -202,6 +213,7 @@ export default function App() {
         {page === 'Customers' && <CustomersPage customers={customers} query={query} onAdd={() => setModal('customer')}/>}
         {page === 'Suppliers' && <SuppliersPage suppliers={suppliers} query={query} onAdd={() => setModal('supplier')}/>}
         {page === 'Invoices' && <InvoicesPage invoices={invoices} customers={customers} query={query} onNew={() => setModal('invoice')} onToggleStatus={(id) => setInvoices((current) => current.map((invoice) => invoice.id === id ? { ...invoice, status: invoice.status === 'Paid' ? 'Awaiting payment' : 'Paid' } : invoice))} onViewAll={() => toast('All invoices are shown')}/>}
+        {page === 'Budget' && <BudgetPage budgets={budgets} transactions={transactions} onAdd={addBudget} onDelete={removeBudget}/>}
         {page === 'Reports' && <ReportsPage income={income} expenses={expenses} transactions={transactions} period={period} setPeriod={setPeriod} onExport={exportReport} onRow={(transaction) => setModal({ transaction })}/>}
         {page === 'Settings' && <SettingsPage onToast={toast}/>}
       </div>
