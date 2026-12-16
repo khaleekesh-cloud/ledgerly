@@ -32,7 +32,7 @@ const descriptions = {
   Settings: 'Make Ledgerly work the way you do.',
 }
 
-const emptyAccountData = { transactions: [], invoices: [], customers: [], suppliers: [], budgets: [] }
+const emptyAccountData = { transactions: [], invoices: [], customers: [], suppliers: [], budgets: [], savingsGoals: [] }
 const accountStorageKey = (userId) => `ledgerly-account-${userId}`
 const todayInputDate = () => {
   const today = new Date()
@@ -49,6 +49,7 @@ export default function App() {
   const [customers, setCustomers] = useState([])
   const [suppliers, setSuppliers] = useState([])
   const [budgets, setBudgets] = useState([])
+  const [savingsGoals, setSavingsGoals] = useState([])
   const [loadedAccountId, setLoadedAccountId] = useState(null)
   const [query, setQuery] = useState('')
   const [period, setPeriod] = useState('This month')
@@ -77,6 +78,7 @@ export default function App() {
       setCustomers([])
       setSuppliers([])
       setBudgets([])
+      setSavingsGoals([])
       setLoadedAccountId(null)
       return
     }
@@ -91,6 +93,7 @@ export default function App() {
           customers: Array.isArray(saved.customers) ? saved.customers : [],
           suppliers: Array.isArray(saved.suppliers) ? saved.suppliers : [],
           budgets: Array.isArray(saved.budgets) ? saved.budgets : [],
+          savingsGoals: Array.isArray(saved.savingsGoals) ? saved.savingsGoals : [],
         }
       }
     } catch { accountData = emptyAccountData }
@@ -100,6 +103,7 @@ export default function App() {
     setCustomers(accountData.customers)
     setSuppliers(accountData.suppliers)
     setBudgets(accountData.budgets)
+    setSavingsGoals(accountData.savingsGoals)
     setLoadedAccountId(userId)
   }, [currentUser?.localId])
 
@@ -107,9 +111,9 @@ export default function App() {
     const userId = currentUser?.localId
     if (!userId || loadedAccountId !== userId) return
     try {
-      localStorage.setItem(accountStorageKey(userId), JSON.stringify({ transactions, invoices, customers, suppliers, budgets }))
+      localStorage.setItem(accountStorageKey(userId), JSON.stringify({ transactions, invoices, customers, suppliers, budgets, savingsGoals }))
     } catch { /* Keep the workspace usable if browser storage is unavailable. */ }
-  }, [currentUser?.localId, loadedAccountId, transactions, invoices, customers, suppliers, budgets])
+  }, [currentUser?.localId, loadedAccountId, transactions, invoices, customers, suppliers, budgets, savingsGoals])
 
   const income = transactions.filter((transaction) => transaction.type === 'Income').reduce((sum, transaction) => sum + Number(transaction.amount), 0)
   const expenses = transactions.filter((transaction) => transaction.type === 'Expense').reduce((sum, transaction) => sum + Number(transaction.amount), 0)
@@ -169,6 +173,15 @@ export default function App() {
     toast(`${budget.category} budget added`)
   }
   const removeBudget = (id) => setBudgets((current) => current.filter((budget) => budget.id !== id))
+  const addSavingsGoal = (goal) => {
+    setSavingsGoals((current) => [{ ...goal, id: `SAV-${Date.now()}` }, ...current])
+    toast(`${goal.name} savings goal created`)
+  }
+  const addSavingsContribution = (id, amount) => {
+    setSavingsGoals((current) => current.map((goal) => goal.id === id ? { ...goal, saved: Number(goal.saved || 0) + amount } : goal))
+    toast('Savings updated')
+  }
+  const removeSavingsGoal = (id) => setSavingsGoals((current) => current.filter((goal) => goal.id !== id))
 
   const login = async (event) => {
     const data = new FormData(event.currentTarget)
@@ -213,7 +226,7 @@ export default function App() {
         {page === 'Customers' && <CustomersPage customers={customers} query={query} onAdd={() => setModal('customer')}/>}
         {page === 'Suppliers' && <SuppliersPage suppliers={suppliers} query={query} onAdd={() => setModal('supplier')}/>}
         {page === 'Invoices' && <InvoicesPage invoices={invoices} customers={customers} query={query} onNew={() => setModal('invoice')} onToggleStatus={(id) => setInvoices((current) => current.map((invoice) => invoice.id === id ? { ...invoice, status: invoice.status === 'Paid' ? 'Awaiting payment' : 'Paid' } : invoice))} onViewAll={() => toast('All invoices are shown')}/>}
-        {page === 'Budget' && <BudgetPage budgets={budgets} transactions={transactions} onAdd={addBudget} onDelete={removeBudget}/>}
+        {page === 'Budget' && <BudgetPage budgets={budgets} transactions={transactions} savingsGoals={savingsGoals} onAdd={addBudget} onDelete={removeBudget} onAddGoal={addSavingsGoal} onAddContribution={addSavingsContribution} onDeleteGoal={removeSavingsGoal}/>}
         {page === 'Reports' && <ReportsPage income={income} expenses={expenses} transactions={transactions} period={period} setPeriod={setPeriod} onExport={exportReport} onRow={(transaction) => setModal({ transaction })}/>}
         {page === 'Settings' && <SettingsPage onToast={toast}/>}
       </div>
