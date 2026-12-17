@@ -1,5 +1,5 @@
 export const navGroups = [
-  { label: 'WORKSPACE', items: [['Overview', '◫'], ['Transactions', '⇄'], ['Income', '↗'], ['Expenses', '↙']] },
+  { label: 'WORKSPACE', items: [['Overview', '◫'], ['Transactions', '⇄'], ['Income', '↙'], ['Expenses', '↗']] },
   { label: 'MANAGE', items: [['Customers', '♙'], ['Suppliers', '♧'], ['Invoices', '▤'], ['Budget', '◉'], ['Reports', '▥']] },
 ]
 
