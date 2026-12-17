@@ -1,0 +1,326 @@
+.app-shell.theme-dark {
+    min-height: 100vh;
+    color: #e4ebe4;
+    background: #121813;
+    color-scheme: dark;
+}
+
+.theme-dark .sidebar,
+.theme-dark .topbar,
+.theme-dark .card,
+.theme-dark .metric-card,
+.theme-dark .settings-card,
+.theme-dark .list-card,
+.theme-dark .transactions-card,
+.theme-dark .directory-card,
+.theme-dark .invoice-summary,
+.theme-dark .search-box,
+.theme-dark .subtle-select,
+.theme-dark .overview-toolbar select,
+.theme-dark .card-heading select,
+.theme-dark .table-footer,
+.theme-dark .modal,
+.theme-dark .detail-panel {
+    color: #e4ebe4;
+    background-color: #19211b;
+    border-color: #2a352c;
+}
+
+.theme-dark .sidebar {
+    border-right-color: #2a352c;
+}
+
+.theme-dark .topbar {
+    background-color: rgb(25 33 27 / 92%);
+    border-bottom-color: #2a352c;
+}
+
+.theme-dark .brand,
+.theme-dark .business-copy b,
+.theme-dark .profile b,
+.theme-dark .welcome-row h1,
+.theme-dark .metric-value,
+.theme-dark .card-heading h2,
+.theme-dark .section-title-row h2,
+.theme-dark .settings-card h2,
+.theme-dark .report-intro h2,
+.theme-dark .transaction-name,
+.theme-dark .category-name,
+.theme-dark .person-cell,
+.theme-dark .modal-head h2,
+.theme-dark .settings-card label,
+.theme-dark .settings-card label b,
+.theme-dark .savings-card h3,
+.theme-dark .budget-card h3 {
+    color: #e5ece5;
+}
+
+.theme-dark .breadcrumbs,
+.theme-dark .breadcrumbs strong,
+.theme-dark .nav-label,
+.theme-dark .eyebrow,
+.theme-dark .business-copy small,
+.theme-dark .profile small,
+.theme-dark .page-subtitle,
+.theme-dark .section-title-row p,
+.theme-dark .report-intro p,
+.theme-dark .metric-top,
+.theme-dark .metric-foot,
+.theme-dark .chart-months,
+.theme-dark .chart-ylabels,
+.theme-dark .category-list,
+.theme-dark .category-row,
+.theme-dark .date-line,
+.theme-dark .settings-card > p,
+.theme-dark .settings-card label small,
+.theme-dark .budget-footnote,
+.theme-dark .savings-purpose {
+    color: #a0aca0;
+}
+
+.theme-dark .business-switch,
+.theme-dark .profile,
+.theme-dark .nav-count,
+.theme-dark .search-box,
+.theme-dark .search-box kbd,
+.theme-dark .metric-card,
+.theme-dark .card,
+.theme-dark .table-footer,
+.theme-dark .budget-card,
+.theme-dark .savings-card,
+.theme-dark .settings-card input,
+.theme-dark .settings-card select,
+.theme-dark .modal-form input,
+.theme-dark .modal-form select,
+.theme-dark .tabs,
+.theme-dark .tab-count {
+    border-color: #2a352c;
+}
+
+.theme-dark .nav-item {
+    color: #acb7ac;
+}
+
+.theme-dark .nav-item:hover,
+.theme-dark .button-quiet:hover {
+    color: #dce8dc;
+    background: #242e26;
+}
+
+.theme-dark .nav-item.active {
+    color: #b8d7bd;
+    background: #26372a;
+}
+
+.theme-dark .nav-item.active .icon,
+.theme-dark .icon {
+    color: #91a994;
+}
+
+.theme-dark .plan-card,
+.theme-dark .login-demo,
+.theme-dark .form-empty-note,
+.theme-dark .budget-form-note,
+.theme-dark .savings-overview,
+.theme-dark .savings-contribution-summary {
+    background: #202b22;
+    border-color: #2d3a2f;
+    color: #aeb9ad;
+}
+
+.theme-dark .plan-card > b,
+.theme-dark .plan-card button,
+.theme-dark .plan-icon,
+.theme-dark .savings-overview b,
+.theme-dark .savings-contribution-summary strong {
+    color: #b7d4ba;
+}
+
+.theme-dark .plan-icon,
+.theme-dark .business-icon,
+.theme-dark .metric-icon,
+.theme-dark .budget-category-icon,
+.theme-dark .savings-icon {
+    background-color: #2c3a2d;
+}
+
+.theme-dark .button-quiet,
+.theme-dark .overview-toolbar select,
+.theme-dark .card-heading select,
+.theme-dark .subtle-select,
+.theme-dark .search-box input,
+.theme-dark .settings-card input,
+.theme-dark .settings-card select,
+.theme-dark .modal-form input,
+.theme-dark .modal-form select {
+    color: #dce5dc;
+    background-color: #1b241d;
+}
+
+.theme-dark input::placeholder {
+    color: #849084;
+}
+
+.theme-dark .clickable-row:hover,
+.theme-dark tbody tr:hover {
+    background-color: #202a22;
+}
+
+.theme-dark th,
+.theme-dark td,
+.theme-dark .table-footer,
+.theme-dark .tabs,
+.theme-dark .profile,
+.theme-dark .business-switch {
+    border-color: #2a352c;
+}
+
+.theme-dark .chart-gridlines line,
+.theme-dark .chart-gridlines path {
+    stroke: #303b32;
+}
+
+.theme-dark .budget-progress-track {
+    background: #303a31;
+}
+
+.theme-dark .budget-period-label,
+.theme-dark .budget-card,
+.theme-dark .savings-card,
+.theme-dark .savings-add-button,
+.theme-dark .budget-remove,
+.theme-dark .logout-button {
+    border-color: #303b32;
+    background-color: #1b241d;
+    color: #b8c5b8;
+}
+
+.theme-dark .budget-card-footer,
+.theme-dark .budget-card-footer b,
+.theme-dark .budget-spend,
+.theme-dark .savings-amount {
+    color: #d5dfd5;
+}
+
+.theme-dark .modal-backdrop {
+    background: rgb(4 8 5 / 72%);
+}
+
+.theme-dark .modal-head,
+.theme-dark .modal-actions {
+    border-color: #2a352c;
+}
+
+.theme-dark .modal-form label,
+.theme-dark .detail-panel dt {
+    color: #bec9be;
+}
+
+.theme-dark .theme-setting {
+    border-top-color: #2a352c;
+}
+
+.settings-card .theme-setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 5px 0 18px;
+    padding: 15px 0;
+    border-top: 1px solid #eceee8;
+    border-bottom: 1px solid #eceee8;
+}
+
+.theme-setting > span {
+    display: grid;
+    gap: 4px;
+}
+
+.theme-setting b {
+    color: #343a32;
+    font-size: 12px;
+}
+
+.theme-setting small {
+    color: #858c81;
+    font-size: 10px;
+}
+
+.theme-switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex: 0 0 42px;
+    padding: 3px;
+    border: 0;
+    border-radius: 20px;
+    background: #d9ded7;
+    transition: background 160ms ease;
+}
+
+.theme-switch > span {
+    display: block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px #17231a30;
+    transition: transform 160ms ease;
+}
+
+.theme-switch.is-on {
+    background: #4a7957;
+}
+
+.theme-switch.is-on > span {
+    transform: translateX(18px);
+}
+
+.theme-switch:focus-visible {
+    outline: 3px solid #c5ded1;
+    outline-offset: 2px;
+}
+
+.theme-dark .footer {
+    background: #151c17;
+    border-top-color: #2a352c;
+    color: #a0aca0;
+}
+
+.theme-dark .footer-status {
+    color: #afbaaf;
+}
+
+.theme-dark .empty-state,
+.theme-dark .list-toolbar,
+.theme-dark .transaction-heading,
+.theme-dark .directory-card,
+.theme-dark .report-metrics {
+    color: #dce5dc;
+    background-color: #19211b;
+    border-color: #2a352c;
+}
+
+.theme-dark .small-button,
+.theme-dark .text-button,
+.theme-dark .row-more,
+.theme-dark .more-button,
+.theme-dark .icon-button {
+    color: #aeb9ad;
+}
+
+.theme-dark .modal-form input:focus,
+.theme-dark .modal-form select:focus,
+.theme-dark .settings-card input:focus,
+.theme-dark .settings-card select:focus {
+    border-color: #62896a;
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .theme-dark *,
+    .theme-dark *::before,
+    .theme-dark *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
