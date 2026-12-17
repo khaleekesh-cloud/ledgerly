@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
+import './theme.css'
 import Sidebar from './component/sidebar.jsx'
 import Header from './component/header.jsx'
 import Footer from './component/footer.jsx'
@@ -34,6 +35,7 @@ const descriptions = {
 
 const emptyAccountData = { transactions: [], invoices: [], customers: [], suppliers: [], budgets: [], savingsGoals: [] }
 const accountStorageKey = (userId) => `ledgerly-account-${userId}`
+const themeStorageKey = (userId) => `ledgerly-theme-${userId}`
 const todayInputDate = () => {
   const today = new Date()
   today.setMinutes(today.getMinutes() - today.getTimezoneOffset())
@@ -43,6 +45,8 @@ const todayInputDate = () => {
 export default function App() {
   const [publicScreen, setPublicScreen] = useState('home')
   const [currentUser, setCurrentUser] = useState(null)
+  const [theme, setTheme] = useState('light')
+  const [themeLoadedUserId, setThemeLoadedUserId] = useState(null)
   const [page, setPage] = useState('Overview')
   const [transactions, setTransactions] = useState([])
   const [invoices, setInvoices] = useState([])
@@ -69,6 +73,30 @@ export default function App() {
     })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    const userId = currentUser?.localId
+    if (!userId) {
+      setTheme('light')
+      setThemeLoadedUserId(null)
+      return
+    }
+
+    let savedTheme = 'light'
+    try {
+      savedTheme = localStorage.getItem(themeStorageKey(userId)) === 'dark' ? 'dark' : 'light'
+    } catch { /* Use light mode if browser storage is unavailable. */ }
+    setTheme(savedTheme)
+    setThemeLoadedUserId(userId)
+  }, [currentUser?.localId])
+
+  useEffect(() => {
+    const userId = currentUser?.localId
+    if (!userId || themeLoadedUserId !== userId) return
+    try {
+      localStorage.setItem(themeStorageKey(userId), theme)
+    } catch { /* Keep the workspace usable if browser storage is unavailable. */ }
+  }, [currentUser?.localId, themeLoadedUserId, theme])
 
   useEffect(() => {
     const userId = currentUser?.localId
@@ -214,7 +242,7 @@ export default function App() {
   if (publicScreen === 'login') return <LoginPage onBack={() => setPublicScreen('home')} onSubmit={login} onResetPassword={resetPassword} onSignUp={() => setPublicScreen('signup')}/>
   if (publicScreen === 'signup') return <SignupPage onBack={() => setPublicScreen('home')} onLogin={() => setPublicScreen('login')} onCreateAccount={signUp}/>
 
-  return <div className="app-shell">
+  return <div className={`app-shell${theme === 'dark' ? ' theme-dark' : ''}`}>
     <Sidebar page={page} setPage={navigate} onToast={toast} user={currentUser} invoiceCount={invoices.length} onLogout={logout}/>
     <main className="main-area">
       <Header page={page} query={query} setQuery={setQuery} title={pageTitle} subtitle={descriptions[page]} onExport={exportReport} onNewTransaction={openTransaction} onToast={toast}/>
@@ -228,7 +256,7 @@ export default function App() {
         {page === 'Invoices' && <InvoicesPage invoices={invoices} customers={customers} query={query} onNew={() => setModal('invoice')} onToggleStatus={(id) => setInvoices((current) => current.map((invoice) => invoice.id === id ? { ...invoice, status: invoice.status === 'Paid' ? 'Awaiting payment' : 'Paid' } : invoice))} onViewAll={() => toast('All invoices are shown')}/>}
         {page === 'Budget' && <BudgetPage budgets={budgets} transactions={transactions} savingsGoals={savingsGoals} onAdd={addBudget} onDelete={removeBudget} onAddGoal={addSavingsGoal} onAddContribution={addSavingsContribution} onDeleteGoal={removeSavingsGoal}/>}
         {page === 'Reports' && <ReportsPage income={income} expenses={expenses} transactions={transactions} period={period} setPeriod={setPeriod} onExport={exportReport} onRow={(transaction) => setModal({ transaction })}/>}
-        {page === 'Settings' && <SettingsPage onToast={toast}/>}
+        {page === 'Settings' && <SettingsPage onToast={toast} theme={theme} onThemeChange={(nextTheme) => { setTheme(nextTheme); toast(`${nextTheme === 'dark' ? 'Dark' : 'Light'} mode enabled`) }}/>}
       </div>
       <Footer onToast={toast}/>
     </main>
